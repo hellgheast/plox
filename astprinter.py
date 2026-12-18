@@ -1,5 +1,5 @@
-from expr import Literal, Unary, Visitor, Binary, Grouping, Expr, Token
-from loxtoken import TokenType
+from plox.expr import Binary, Expr, Grouping, Literal, Unary, Visitor
+from plox.loxtoken import Token, TokenType
 
 
 class AstPrinter(Visitor):

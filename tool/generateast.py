@@ -52,7 +52,7 @@ def defineAst(outputDir: str, baseName: str, types: List[str]):
     with open(pathstr, "w", encoding="utf-8") as f:
 
         print(
-            "from __future__ import annotations\nfrom loxtoken import Token\nfrom typing import Any\n",
+            "from __future__ import annotations\n\nfrom typing import Any\n\nfrom .loxtoken import Token\n",
             file=f,
         )
         print(f"class {baseName}:", file=f)

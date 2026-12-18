@@ -8,8 +8,8 @@ class Scanner:
         self.source: str = source
         self.lox = lox
         self.tokens: List[Token] = []
-        self.start: int = 0 # Offset of the beginning of the lexeme
-        self.current: int = 0 # current char considered in the lexeme
+        self.start: int = 0  # Offset of the beginning of the lexeme
+        self.current: int = 0  # current char considered in the lexeme
         self.line: int = 1
 
     def scanTokens(self) -> List[Token]:
@@ -23,7 +23,6 @@ class Scanner:
     def scanToken(self) -> None:
         char = self.advance()
         match char:
-            # TODO: Refactor with nice pattern matching features
             case "(":
                 self.addToken(TokenType.LEFT_PAREN)
             case ")":
@@ -143,7 +142,7 @@ class Scanner:
             while self.isDigit(self.peek()):
                 self.advance()
 
-         #TODO Add support for pure integers (int64) with a different type ? and floating points
+        # TODO Add support for pure integers (int64) with a different type ? and floating points
 
         # Finished the parsing of the number
         self.addTokenObj(
@@ -173,7 +172,7 @@ class Scanner:
 
         # Might be a given keyword or just identifier
         text: str = self.source[self.start : self.current]
-        tokenType: TokenType = LoxKeyword.get(text)
+        tokenType: TokenType | None = LoxKeyword.get(text)
         if tokenType is None:
             # If no given keyword is find we define it as an identifier
             tokenType = TokenType.IDENTIFIER

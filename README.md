@@ -1,5 +1,5 @@
 # plox
-Python implementation of Lox language (in python 3.12 now)
+Python implementation of Lox language (in python 3.15 now)
 
 # Work done
 * Up to chapter 5

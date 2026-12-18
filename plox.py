@@ -1,9 +1,10 @@
 # Python lox version by hellgheast
-import pathlib
+import argparse
 import sys
 from typing import List
+
+from loxtoken import Token
 from scanner import Scanner
-import argparse
 
 
 class Lox:
@@ -24,7 +25,7 @@ class Lox:
 
     def run(self, source: str) -> None:
         scanner: Scanner = Scanner(self, source)
-        tokens: List[str] = scanner.scanTokens()
+        tokens: List[Token] = scanner.scanTokens()
         for token in tokens:
             print(token)
 
@@ -34,7 +35,7 @@ class Lox:
             print("Processing file..")
             program: str = f.read()
             self.run(program)
-        #TODO: Might need error handling for file ?
+        # TODO: Might need error handling for file ?
         if self.hadError:
             exit(65)
 
@@ -49,7 +50,7 @@ class Lox:
                     self.run(read)
                     self.hadError = False
             except EOFError as e:
-                print("\n!! Exit !!")
+                print("\nGoodbye")
                 break
             except KeyboardInterrupt as e:
                 print("\n!! Exit !!")
@@ -57,8 +58,6 @@ class Lox:
 
 
 if __name__ == "__main__":
-    # developer: str = "Ismail"
-    # print(f"Hello world {developer}")
 
     parser = argparse.ArgumentParser(
         description="Python lox interpreter", exit_on_error=False
