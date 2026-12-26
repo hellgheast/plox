@@ -1,5 +1,5 @@
-from plox.expr import Binary, Expr, Grouping, Literal, Unary, Visitor
-from plox.loxtoken import Token, TokenType
+from expr import Binary, Expr, Grouping, Literal, Ternary, Unary, Visitor
+from loxtoken import Token, TokenType
 
 
 class AstPrinter(Visitor):
@@ -17,6 +17,11 @@ class AstPrinter(Visitor):
         return output
 
     # Implement the Visitor interface
+    def visitTernaryExpr(self, expr: Ternary) -> str:
+        return self.parenthesize(
+            "Ternary", expr.condition, expr.exprIfTrue, expr.exprIfFalse
+        )
+
     def visitBinaryExpr(self, expr: Binary) -> str:
         return self.parenthesize(expr.operator.lexeme, expr.left, expr.right)
 

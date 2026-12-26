@@ -1,21 +1,53 @@
-from typing import List
+from typing import List, Never
 
-from .expr import Binary, Expr, Grouping, Literal, Unary
-from .loxtoken import Token, TokenType
+from expr import Binary, Expr, Grouping, Literal, Ternary, Unary
+from loxtoken import Token, TokenType
+
+
+class ParseError(Exception):
+    """Parsing error"""
 
 
 class Parser:
     """Lox code parser
     We implement the grammar rules in a top-down/recursive desecent parser"""
 
-    def __init__(self, tokens: List[Token]) -> None:
+    def __init__(self, lox, tokens: List[Token]) -> None:
+        self.lox = lox
         # Flat sequences of tokens
         self.tokens: List[Token] = tokens
         # Current token
         self.current: int = 0
 
+    def parse(self) -> Expr | None:
+        try:
+            return self.expression()
+        except ParseError:
+            # todo: add statement
+            print("Parse error")
+            return None
+
     def expression(self) -> Expr:
-        return self.equality()
+        return self.comma()
+
+    def comma(self) -> Expr:
+        expr: Expr = self.ternary()
+        while self.match(TokenType.COMMA):
+            operator: Token = self.previous()
+            right: Expr = self.ternary()
+            expr = Binary(expr, operator, right)
+
+        return expr
+
+    def ternary(self) -> Expr:
+        expr: Expr = self.equality()
+        if self.match(TokenType.QUESTION_MARK):
+            exprIfTrue: Expr = self.expression()
+            self.consume(TokenType.COLON, "Expect ':' after ternary conditional.")
+            exprIfFalse: Expr = self.ternary()
+            expr = Ternary(expr, exprIfTrue, exprIfFalse)
+
+        return expr
 
     def equality(self) -> Expr:
         expr: Expr = self.comparison()
@@ -70,28 +102,58 @@ class Parser:
 
         return self.primary()
 
+    def errorProduction(self) -> Expr:
+        # Error production matching
+        if self.match(TokenType.COMMA):
+            operator: Token = self.previous()
+            self.error(operator, "Missing left-hand operand")
+            return self.ternary()
+        elif self.match(TokenType.QUESTION_MARK):
+            operator: Token = self.previous()
+            self.error(operator, "Missing left-hand condition")
+            self.expression()  # Parse any truthful expression or raise an error
+            self.consume(TokenType.COLON, "Expect ':' after ternary conditional.")
+            return self.ternary()
+        elif self.match(TokenType.BANG_EQUAL, TokenType.EQUAL_EQUAL):
+            operator: Token = self.previous()
+            self.error(operator, "Missing left-hand operand")
+            return self.comparison()
+        elif self.match(
+            TokenType.GREATER,
+            TokenType.GREATER_EQUAL,
+            TokenType.LESS,
+            TokenType.LESS_EQUAL,
+        ):
+            operator: Token = self.previous()
+            self.error(operator, "Missing left-hand operand")
+            return self.term()
+        elif self.match(TokenType.PLUS):
+            operator: Token = self.previous()
+            self.error(operator, "Missing left-hand operand")
+            return self.factor()
+        elif self.match(TokenType.SLASH, TokenType.STAR):
+            operator: Token = self.previous()
+            self.error(operator, "Missing left-hand operand")
+            return self.unary()
+        else:
+            raise self.error(self.peek(), "Expect expression")
+
     def primary(self) -> Expr:
-        cur_token: TokenType = self.peek().type
-        match cur_token:
-            case TokenType.FALSE:
-                self.advance()
-                return Literal(False)
-            case TokenType.TRUE:
-                self.advance()
-                return Literal(True)
-            case TokenType.NIL:
-                self.advance()
-                return Literal(None)
-            case TokenType.NUMBER | TokenType.STRING:
-                self.advance()
-                return Literal(self.previous().literal)
-            case TokenType.LEFT_PAREN:
-                self.advance()
-                expr: Expr = self.expression()
-                self.consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.")
-                return Grouping(expr)
-            case _:
-                return None
+
+        if self.match(TokenType.FALSE):
+            return Literal(False)
+        elif self.match(TokenType.TRUE):
+            return Literal(True)
+        elif self.match(TokenType.NIL):
+            return Literal(None)
+        elif self.match(TokenType.NUMBER, TokenType.STRING):
+            return Literal(self.previous().literal)
+        elif self.match(TokenType.LEFT_PAREN):
+            expr: Expr = self.expression()
+            self.consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.")
+            return Grouping(expr)
+        else:
+            return self.errorProduction()
 
     # Continue on 6.3
     # Helper functions
@@ -102,6 +164,11 @@ class Parser:
                 self.advance()
                 return True
         return False
+
+    def consume(self, type: TokenType, msg: str) -> Token:
+        if self.check(type):
+            return self.advance()
+        raise self.error(self.peek(), msg)
 
     def check(self, type: TokenType) -> bool:
         if self.isAtEnd():
@@ -121,3 +188,31 @@ class Parser:
 
     def previous(self) -> Token:
         return self.tokens[self.current - 1]
+
+    def error(self, token: Token, msg: str) -> Exception:
+        self.lox.error(token, msg)
+        return ParseError("")
+
+    def synchronize(self) -> None:
+        """Discard tokens until we foud a statement boundary"""
+        self.advance()
+        while not self.isAtEnd():
+            if self.previous().type == TokenType.SEMICOLON:
+                # we are at the end of a statement so we synchronize
+                return
+            match self.peek().type:
+                # we've found a keyword, we can use it as a synchronization point
+                case (
+                    TokenType.CLASS
+                    | TokenType.FUN
+                    | TokenType.VAR
+                    | TokenType.VAR
+                    | TokenType.FOR
+                    | TokenType.IF
+                    | TokenType.WHILE
+                    | TokenType.PRINT
+                    | TokenType.RETURN
+                ):
+                    return
+            # We discard any expression, string or fluff
+            self.advance()

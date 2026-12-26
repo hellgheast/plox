@@ -1,8 +1,7 @@
-from io import TextIOWrapper
-from typing import List
-from pathlib import Path
 import argparse
-
+from io import TextIOWrapper
+from pathlib import Path
+from typing import List
 
 FOUR_SPACES: str = 4 * " "
 
@@ -52,7 +51,7 @@ def defineAst(outputDir: str, baseName: str, types: List[str]):
     with open(pathstr, "w", encoding="utf-8") as f:
 
         print(
-            "from __future__ import annotations\n\nfrom typing import Any\n\nfrom .loxtoken import Token\n",
+            "from typing import Any\n\nfrom loxtoken import Token\n",
             file=f,
         )
         print(f"class {baseName}:", file=f)
@@ -86,6 +85,7 @@ if __name__ == "__main__":
         args.outputDir,
         "Expr",
         [
+            "Ternary  : Expr condition, Expr exprIfTrue, Expr exprIfFalse",
             "Binary   : Expr left, Token operator, Expr right",
             "Grouping : Expr expression",
             "Literal  : object value",

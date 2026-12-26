@@ -1,9 +1,12 @@
 # Python lox version by hellgheast
 import argparse
 import sys
+from parser import Parser
 from typing import List
 
-from loxtoken import Token
+from astprinter import AstPrinter
+from expr import Expr
+from loxtoken import Token, TokenType
 from scanner import Scanner
 
 
@@ -20,14 +23,21 @@ class Lox:
         print(f"[line {line}] Error {where}: {msg}", file=sys.stderr)
         self.hadError = True
 
-    def error(self, line: int, msg: str) -> None:
-        self.report(line, "", msg)
+    def error(self, token: Token, msg: str) -> None:
+        if token.type == TokenType.EOF:
+            self.report(token.line, " at end", msg)
+        else:
+            self.report(token.line, " at '" + token.lexeme + "'", msg)
 
     def run(self, source: str) -> None:
         scanner: Scanner = Scanner(self, source)
         tokens: List[Token] = scanner.scanTokens()
-        for token in tokens:
-            print(token)
+        parser: Parser = Parser(self, tokens)
+        expression: Expr = parser.parse()
+        if self.hadError:
+            return
+
+        print(AstPrinter().print(expression))
 
     def runFile(self, script_file: str) -> None:
 

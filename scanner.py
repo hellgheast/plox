@@ -39,6 +39,10 @@ class Scanner:
                 self.addToken(TokenType.MINUS)
             case "+":
                 self.addToken(TokenType.PLUS)
+            case "?":
+                self.addToken(TokenType.QUESTION_MARK)
+            case ":":
+                self.addToken(TokenType.COLON)
             case ";":
                 self.addToken(TokenType.SEMICOLON)
             case "*":
@@ -81,7 +85,6 @@ class Scanner:
                 elif self.isAlpha(char):
                     self.handleIdentifier()
                 else:
-                    # TODO: Continue at 4.6.2
                     self.lox.error(self.line, "Unexpected character")
 
     def isDigit(self, current_char: str) -> bool:

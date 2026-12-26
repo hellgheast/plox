@@ -1,3 +1,19 @@
+# Initial language grammar
+
+```
+expression     → literal
+               | unary
+               | binary
+               | grouping ;
+
+literal        → NUMBER | STRING | "true" | "false" | "nil" ;
+grouping       → "(" expression ")" ;
+unary          → ( "-" | "!" ) expression ;
+binary         → expression operator expression ;
+operator       → "==" | "!=" | "<" | "<=" | ">" | ">="
+               | "+"  | "-"  | "*" | "/" ;
+```
+
 # Precedence rules (from higher to lower priority)
 
 | Name        | Operators   | Associates |
@@ -18,3 +34,25 @@ We encode in the grammar the precendence rules.
 * factor -> unary (("/" | "*") unary ) *;
 * unary -> ("!" | "-" ) unary | primary ;
 * primary -> NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")" ;
+
+## Extended grammer (with comma, ternary and error production rules)
+
+Comma is left associative, ternary is right associative and error production for binary
+is mostly operations without left-hand, put inside primary to avoid refactor everything.
+
+* expression    -> comma
+* comma         -> ternary ("," ternary)*;
+* ternary       -> equality ( "?" expression ":" ternary ) ?;
+* equality      -> comparison (("=="|"!=") comparison ) *;
+* comparison    -> term ((">"|">="|"<"|"<=") term) *;
+* term          -> factor (("+" | "-") factor ) *;
+* factor        -> unary (("/" | "*") unary ) *;
+* unary -> ("!" | "-" ) unary | primary ;
+* primary -> NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")"
+            // error production
+            | "," ternary
+            | "?" expression ":" ternary
+            | ("=="|"!=") comparison
+            | (">"|">="|"<"|"<=") term
+            | "+" factor
+            | ("/" | "*") unary;

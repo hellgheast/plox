@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from typing import Any
 
 from loxtoken import Token
@@ -13,6 +11,9 @@ class Expr:
 
 class Visitor:
 
+    def visitTernaryExpr(self, expr: Ternary) -> Any:
+        raise NotImplementedError("Should be implemented")
+
     def visitBinaryExpr(self, expr: Binary) -> Any:
         raise NotImplementedError("Should be implemented")
 
@@ -24,6 +25,17 @@ class Visitor:
 
     def visitUnaryExpr(self, expr: Unary) -> Any:
         raise NotImplementedError("Should be implemented")
+
+
+class Ternary(Expr):
+
+    def __init__(self, condition: Expr, exprIfTrue: Expr, exprIfFalse: Expr):
+        self.condition = condition
+        self.exprIfTrue = exprIfTrue
+        self.exprIfFalse = exprIfFalse
+
+    def accept(self, visitor: Visitor):
+        return visitor.visitTernaryExpr(self)
 
 
 class Binary(Expr):
