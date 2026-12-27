@@ -5,25 +5,25 @@ from loxtoken import Token
 
 class Expr:
 
-    def accept(self, visitor: Visitor) -> Any:
+    def accept[T](self, visitor: Visitor[T]) -> T:
         raise NotImplementedError("Should be implemented")
 
 
-class Visitor:
+class Visitor[T]:
 
-    def visitTernaryExpr(self, expr: Ternary) -> Any:
+    def visitTernaryExpr(self, expr: Ternary) -> T:
         raise NotImplementedError("Should be implemented")
 
-    def visitBinaryExpr(self, expr: Binary) -> Any:
+    def visitBinaryExpr(self, expr: Binary) -> T:
         raise NotImplementedError("Should be implemented")
 
-    def visitGroupingExpr(self, expr: Grouping) -> Any:
+    def visitGroupingExpr(self, expr: Grouping) -> T:
         raise NotImplementedError("Should be implemented")
 
-    def visitLiteralExpr(self, expr: Literal) -> Any:
+    def visitLiteralExpr(self, expr: Literal) -> T:
         raise NotImplementedError("Should be implemented")
 
-    def visitUnaryExpr(self, expr: Unary) -> Any:
+    def visitUnaryExpr(self, expr: Unary) -> T:
         raise NotImplementedError("Should be implemented")
 
 

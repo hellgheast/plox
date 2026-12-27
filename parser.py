@@ -1,11 +1,8 @@
 from typing import List, Never
 
 from expr import Binary, Expr, Grouping, Literal, Ternary, Unary
+from loxexception import LoxParseError
 from loxtoken import Token, TokenType
-
-
-class ParseError(Exception):
-    """Parsing error"""
 
 
 class Parser:
@@ -22,8 +19,8 @@ class Parser:
     def parse(self) -> Expr | None:
         try:
             return self.expression()
-        except ParseError:
-            # todo: add statement
+        except LoxParseError:
+            # TODO: add statement
             print("Parse error")
             return None
 
@@ -191,7 +188,7 @@ class Parser:
 
     def error(self, token: Token, msg: str) -> Exception:
         self.lox.error(token, msg)
-        return ParseError("")
+        return LoxParseError("")
 
     def synchronize(self) -> None:
         """Discard tokens until we foud a statement boundary"""

@@ -8,11 +8,11 @@ FOUR_SPACES: str = 4 * " "
 
 def defineVisitInterface(file: TextIOWrapper, baseName: str, types: List[str]):
     """Implement visitor functions inside the Visitor class"""
-    print(f"class Visitor:\n", file=file)
+    print(f"class Visitor[T]:\n", file=file)
     for type in types:
         className: str = type.split(":")[0].strip()
         print(
-            f"{FOUR_SPACES}def visit{className}{baseName}(self,{baseName.lower()}:{className}) -> Any:",
+            f"{FOUR_SPACES}def visit{className}{baseName}(self,{baseName.lower()}:{className}) -> T:",
             file=file,
         )
         print(
@@ -55,7 +55,7 @@ def defineAst(outputDir: str, baseName: str, types: List[str]):
             file=f,
         )
         print(f"class {baseName}:", file=f)
-        print(f"\n{FOUR_SPACES}def accept(self,visitor:Visitor) -> Any:", file=f)
+        print(f"\n{FOUR_SPACES}def accept[T](self,visitor:Visitor[T]) -> T:", file=f)
         print(
             f'{2*FOUR_SPACES}raise NotImplementedError("Should be implemented")\n',
             file=f,

@@ -2,7 +2,7 @@ from expr import Binary, Expr, Grouping, Literal, Ternary, Unary, Visitor
 from loxtoken import Token, TokenType
 
 
-class AstPrinter(Visitor):
+class AstPrinter(Visitor[str]):
     """Printer to show the nesting of the expression"""
 
     def print(self, expr: Expr) -> str:
