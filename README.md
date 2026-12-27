@@ -2,11 +2,14 @@
 Python implementation of Lox language (in python 3.15 now)
 
 # Work done
-* Chapter 7 done, challenge WIP
+* Chapter 7 + challenge done
 
 ## Added things
 * Support of C-like /**/ comments
 * Support for Comma and Ternary
+* Support of string lexicographic comparison
+* Support of "stringification" with + operator
+* Support of division by zero detection
 
 ## Bugs to handle
 * Handle EOF and remaining tokens

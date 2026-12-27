@@ -87,12 +87,23 @@ class Interpreter(Visitor[LoxValue]):
                 return a + b
             case TokenType.PLUS, str(a), str(b):
                 return a + b
+            case TokenType.PLUS, str(a), float(b):
+                return a + self.stringify(b)
+            case TokenType.PLUS, float(a), str(b):
+                return self.stringify(a) + b
             case TokenType.PLUS, _, _:
                 raise LoxRuntimeError(
-                    expr.operator, "Operands must be two numbers or two strings."
+                    expr.operator,
+                    "Operands must be two numbers or at least one string.",
                 )
             case TokenType.SLASH, float(a), float(b):
-                return a / b
+                if b != 0:
+                    return a / b
+                else:
+                    raise LoxRuntimeError(
+                        expr.operator,
+                        f"Division by zero detected.",
+                    )
             case TokenType.STAR, float(a), float(b):
                 return a * b
             case TokenType.COMMA, _, _:
@@ -100,11 +111,19 @@ class Interpreter(Visitor[LoxValue]):
                 return right
             case TokenType.GREATER, float(a), float(b):
                 return a > b
+            case TokenType.GREATER, str(a), str(b):
+                return a > b
             case TokenType.GREATER_EQUAL, float(a), float(b):
+                return a >= b
+            case TokenType.GREATER_EQUAL, str(a), str(b):
                 return a >= b
             case TokenType.LESS, float(a), float(b):
                 return a < b
+            case TokenType.LESS, str(a), str(b):
+                return a < b
             case TokenType.LESS_EQUAL, float(a), float(b):
+                return a <= b
+            case TokenType.LESS_EQUAL, str(a), str(b):
                 return a <= b
             case TokenType.BANG_EQUAL, a, b:
                 return not self.isEqual(a, b)
@@ -121,7 +140,9 @@ class Interpreter(Visitor[LoxValue]):
                 _,
                 _,
             ):
-                raise LoxRuntimeError(expr.operator, "Operands must be two numbers.")
+                raise LoxRuntimeError(
+                    expr.operator, "Operands must be two numbers ot two strings."
+                )
 
             case _:
                 raise LoxRuntimeError(
