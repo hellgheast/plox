@@ -10,15 +10,16 @@ type LoxValue = object | float | str | bool | None
 class Interpreter(Visitor[LoxValue]):
     """Interpreter"""
 
-    def __init__(self) -> None:
+    def __init__(self, lox) -> None:
+        self.lox = lox
         super().__init__()
 
-    def isTruthy(self, object: object) -> bool:
-        match object:
+    def isTruthy(self, value: object) -> bool:
+        match value:
             case None:
                 return False
             case bool():
-                return object
+                return value
             case _:
                 # Ruby like, everything is truthy
                 return True
@@ -29,8 +30,34 @@ class Interpreter(Visitor[LoxValue]):
         else:
             return False
 
+    def stringify(self, value: object) -> str:
+
+        match value:
+            case None:
+                return "nil"
+            case True:
+                return "true"
+            case False:
+                return "false"
+            case float():
+                # trim the .0
+                # not great design decision to handle integer as floats.
+                txt = str(value)
+                if txt.endswith(".0"):
+                    txt = txt[:-2]
+                return txt
+            case _:
+                return str(value)
+
     def evaluate(self, expr: Expr) -> object:
         return expr.accept(self)
+
+    def interpret(self, expr: Expr) -> None:
+        try:
+            value: object = self.evaluate(expr)
+            print(self.stringify(value))
+        except LoxRuntimeError as e:
+            self.lox.runtimeError(e)
 
     def visitLiteralExpr(self, expr: Literal) -> object:
         return expr.value
@@ -39,8 +66,13 @@ class Interpreter(Visitor[LoxValue]):
         return self.evaluate(expr.expression)
 
     def visitTernaryExpr(self, expr: Ternary) -> LoxValue:
-        # TODO: Need how to support ternary expression
-        return super().visitTernaryExpr(expr)
+        comparison: object = self.evaluate(expr.condition)
+        # TODO: enforce that the comparison result is a boolean ?
+        # Lazy evaluation
+        if self.isTruthy(comparison):
+            return self.evaluate(expr.exprIfTrue)
+        else:
+            return self.evaluate(expr.exprIfFalse)
 
     # TODO: Continue Runtime error mgmt on Binary
     def visitBinaryExpr(self, expr: Binary) -> LoxValue:
@@ -63,9 +95,8 @@ class Interpreter(Visitor[LoxValue]):
                 return a / b
             case TokenType.STAR, float(a), float(b):
                 return a * b
-            case TokenType.MINUS | TokenType.SLASH | TokenType.STAR, _, _:
-                raise LoxRuntimeError(expr.operator, "Operands must be two numbers.")
             case TokenType.COMMA, _, _:
+                # TODO: How to handle unexpected operators ?
                 return right
             case TokenType.GREATER, float(a), float(b):
                 return a > b
@@ -79,10 +110,23 @@ class Interpreter(Visitor[LoxValue]):
                 return not self.isEqual(a, b)
             case TokenType.EQUAL_EQUAL, a, b:
                 return self.isEqual(a, b)
+            case (
+                TokenType.LESS_EQUAL
+                | TokenType.LESS
+                | TokenType.GREATER
+                | TokenType.GREATER_EQUAL
+                | TokenType.MINUS
+                | TokenType.SLASH
+                | TokenType.STAR,
+                _,
+                _,
+            ):
+                raise LoxRuntimeError(expr.operator, "Operands must be two numbers.")
 
             case _:
-                # TODO: Handle runtime errors
-                return None
+                raise LoxRuntimeError(
+                    expr.operator, f"Unexpected binary operator. l:{left} r:{right}"
+                )
 
     def visitUnaryExpr(self, expr: Unary) -> LoxValue:
         right: object = self.evaluate(expr.right)
@@ -94,5 +138,6 @@ class Interpreter(Visitor[LoxValue]):
             case TokenType.BANG, a:
                 return not self.isTruthy(a)
             case _:
-                # TODO: Handle runtime errors
-                return None
+                raise LoxRuntimeError(
+                    expr.operator, f"Unexpected unary operator. r:{right}"
+                )

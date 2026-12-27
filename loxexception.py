@@ -1,3 +1,6 @@
+from loxtoken import Token
+
+
 class LoxParseError(Exception):
     """Parsing error"""
 
@@ -5,7 +8,6 @@ class LoxParseError(Exception):
 class LoxRuntimeError(RuntimeError):
     """Lox interpreter runtime error"""
 
-    def __init__(self, *args: object) -> None:
-        super().__init__(*args)
-        self.token = args[0]
-        self.msg = args[1]
+    def __init__(self, token: Token, msg: str) -> None:
+        self.token: Token = token
+        self.msg = msg

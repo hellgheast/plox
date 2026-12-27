@@ -2,11 +2,14 @@
 Python implementation of Lox language (in python 3.15 now)
 
 # Work done
-* Up to chapter 7.3
+* Chapter 7 done, challenge WIP
 
 ## Added things
 * Support of C-like /**/ comments
 * Support for Comma and Ternary
+
+## Bugs to handle
+* Handle EOF and remaining tokens
 
 ## TODO Additions
 Add the support of true integers (32 and 64 bits)

@@ -6,6 +6,8 @@ from typing import List
 
 from astprinter import AstPrinter
 from expr import Expr
+from interpreter import Interpreter
+from loxexception import LoxRuntimeError
 from loxtoken import Token, TokenType
 from scanner import Scanner
 
@@ -17,7 +19,9 @@ class Lox:
 
     # TODO: Go for a static class ?
     def __init__(self):
+        self.interpreter = Interpreter(self)
         self.hadError: bool = False
+        self.hadRuntimeError: bool = False
 
     def report(self, line: int, where: str, msg: str) -> None:
         print(f"[line {line}] Error {where}: {msg}", file=sys.stderr)
@@ -29,6 +33,10 @@ class Lox:
         else:
             self.report(token.line, " at '" + token.lexeme + "'", msg)
 
+    def runtimeError(self, error: LoxRuntimeError) -> None:
+        print(f"{error.msg} \n[line {error.token.line}]")
+        self.hadRuntimeError = True
+
     def run(self, source: str) -> None:
         scanner: Scanner = Scanner(self, source)
         tokens: List[Token] = scanner.scanTokens()
@@ -38,6 +46,7 @@ class Lox:
             return
 
         print(AstPrinter().print(expression))
+        self.interpreter.interpret(expression)
 
     def runFile(self, script_file: str) -> None:
 
@@ -48,6 +57,8 @@ class Lox:
         # TODO: Might need error handling for file ?
         if self.hadError:
             exit(65)
+        elif self.hadRuntimeError:
+            exit(70)
 
     def runPrompt(self) -> None:
         print("Launching prompt..")
