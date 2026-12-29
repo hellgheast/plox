@@ -1,15 +1,13 @@
-from typing import Any
-
 from loxtoken import Token
 
 
 class Expr:
 
-    def accept[T](self, visitor: Visitor[T]) -> T:
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
         raise NotImplementedError("Should be implemented")
 
 
-class Visitor[T]:
+class ExprVisitor[T]:
 
     def visitTernaryExpr(self, expr: Ternary) -> T:
         raise NotImplementedError("Should be implemented")
@@ -26,6 +24,9 @@ class Visitor[T]:
     def visitUnaryExpr(self, expr: Unary) -> T:
         raise NotImplementedError("Should be implemented")
 
+    def visitVariableExpr(self, expr: Variable) -> T:
+        raise NotImplementedError("Should be implemented")
+
 
 class Ternary(Expr):
 
@@ -34,7 +35,7 @@ class Ternary(Expr):
         self.exprIfTrue = exprIfTrue
         self.exprIfFalse = exprIfFalse
 
-    def accept(self, visitor: Visitor):
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
         return visitor.visitTernaryExpr(self)
 
 
@@ -45,7 +46,7 @@ class Binary(Expr):
         self.operator = operator
         self.right = right
 
-    def accept(self, visitor: Visitor):
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
         return visitor.visitBinaryExpr(self)
 
 
@@ -54,7 +55,7 @@ class Grouping(Expr):
     def __init__(self, expression: Expr):
         self.expression = expression
 
-    def accept(self, visitor: Visitor):
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
         return visitor.visitGroupingExpr(self)
 
 
@@ -63,7 +64,7 @@ class Literal(Expr):
     def __init__(self, value: object):
         self.value = value
 
-    def accept(self, visitor: Visitor):
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
         return visitor.visitLiteralExpr(self)
 
 
@@ -73,5 +74,14 @@ class Unary(Expr):
         self.operator = operator
         self.right = right
 
-    def accept(self, visitor: Visitor):
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
         return visitor.visitUnaryExpr(self)
+
+
+class Variable(Expr):
+
+    def __init__(self, name: Token):
+        self.name = name
+
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
+        return visitor.visitVariableExpr(self)

@@ -1,13 +1,14 @@
-from typing import Any
+from typing import List
 
-from expr import Binary, Expr, Grouping, Literal, Ternary, Token, Unary, Visitor
+from expr import Binary, Expr, ExprVisitor, Grouping, Literal, Ternary, Token, Unary
 from loxexception import LoxRuntimeError
 from loxtoken import TokenType
+from stmt import Expression, Print, Stmt, StmtVisitor
 
 type LoxValue = object | float | str | bool | None
 
 
-class Interpreter(Visitor[LoxValue]):
+class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
     """Interpreter"""
 
     def __init__(self, lox) -> None:
@@ -52,10 +53,13 @@ class Interpreter(Visitor[LoxValue]):
     def evaluate(self, expr: Expr) -> object:
         return expr.accept(self)
 
-    def interpret(self, expr: Expr) -> None:
+    def execute(self, statement: Stmt) -> None:
+        return statement.accept(self)
+
+    def interpret(self, statements: List[Stmt]) -> None:
         try:
-            value: object = self.evaluate(expr)
-            print(self.stringify(value))
+            for statement in statements:
+                self.execute(statement)
         except LoxRuntimeError as e:
             self.lox.runtimeError(e)
 
@@ -74,7 +78,6 @@ class Interpreter(Visitor[LoxValue]):
         else:
             return self.evaluate(expr.exprIfFalse)
 
-    # TODO: Continue Runtime error mgmt on Binary
     def visitBinaryExpr(self, expr: Binary) -> LoxValue:
         # Left to Right evaluation enforced
         left: object = self.evaluate(expr.left)
@@ -162,3 +165,12 @@ class Interpreter(Visitor[LoxValue]):
                 raise LoxRuntimeError(
                     expr.operator, f"Unexpected unary operator. r:{right}"
                 )
+
+    def visitExpressionStmt(self, stmt: Expression) -> None:
+        self.evaluate(stmt.expression)
+        return None
+
+    def visitPrintStmt(self, stmt: Print) -> None:
+        value: object = self.evaluate(stmt.expression)
+        print(self.stringify(value))
+        return None

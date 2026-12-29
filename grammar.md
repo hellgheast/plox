@@ -40,7 +40,13 @@ We encode in the grammar the precendence rules.
 Comma is left associative, ternary is right associative and error production for binary
 is mostly operations without left-hand, put inside primary to avoid refactor everything.
 
-* expression    -> comma
+* program       -> declaration* EOF;
+* declaration   -> varDecl | statement;
+* varDecl       -> "var" IDENTIFIER ( "=" expression )? ";" ;
+* statement     -> exprStmt | printStmt;
+* exprStmt      -> expression ";";
+* printStmt     -> "print" expression ";";
+* expression    -> comma;
 * comma         -> ternary ("," ternary)*;
 * ternary       -> equality ( "?" expression ":" ternary ) ?;
 * equality      -> comparison (("=="|"!=") comparison ) *;
@@ -48,7 +54,7 @@ is mostly operations without left-hand, put inside primary to avoid refactor eve
 * term          -> factor (("+" | "-") factor ) *;
 * factor        -> unary (("/" | "*") unary ) *;
 * unary -> ("!" | "-" ) unary | primary ;
-* primary -> NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")"
+* primary -> NUMBER | STRING | IDENTIFIER | "true" | "false" | "nil" | "(" expression ")"
             // error production
             | "," ternary
             | "?" expression ":" ternary

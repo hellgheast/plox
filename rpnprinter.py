@@ -1,8 +1,8 @@
-from expr import Binary, Expr, Grouping, Literal, Token, Unary, Visitor
+from expr import Binary, Expr, ExprVisitor, Grouping, Literal, Token, Unary
 from loxtoken import TokenType
 
 
-class RpnPrinter(Visitor[str]):
+class RpnPrinter(ExprVisitor[str]):
     """Printer to show the nesting of the expression in RPN"""
 
     def print(self, expr: Expr) -> str:

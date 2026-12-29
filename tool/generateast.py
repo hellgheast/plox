@@ -8,7 +8,7 @@ FOUR_SPACES: str = 4 * " "
 
 def defineVisitInterface(file: TextIOWrapper, baseName: str, types: List[str]):
     """Implement visitor functions inside the Visitor class"""
-    print(f"class Visitor[T]:\n", file=file)
+    print(f"class {baseName}Visitor[T]:\n", file=file)
     for type in types:
         className: str = type.split(":")[0].strip()
         print(
@@ -30,32 +30,38 @@ def defineType(file: TextIOWrapper, baseName: str, className: str, classFields: 
     fieldsList: str = ""
     fields: List[str] = classFields.split(",")
     for field in fields:
-        fieldtype, name = field.strip().split(" ")
+        fieldtype, name = field.strip().rsplit(maxsplit=1)
         fielddecl = name + ":" + fieldtype
         fieldsList += fielddecl + ","
     fieldsList = fieldsList[:-1]  # remove the last comma
     print(f"\n{FOUR_SPACES}def __init__(self,{fieldsList}):", file=file)
     # Write the content of the init part
     for field in fields:
-        _, name = field.strip().split(" ")
+        _, name = field.strip().rsplit(maxsplit=1)
         print(f"{2*FOUR_SPACES}self.{name} = {name}", file=file)
-    print(f"\n{FOUR_SPACES}def accept(self,visitor:Visitor):", file=file)
+    print(
+        f"\n{FOUR_SPACES}def accept[T](self,visitor:{baseName}Visitor[T]) -> T:",
+        file=file,
+    )
     print(f"{2*FOUR_SPACES}return visitor.visit{className}{baseName}(self)", file=file)
     print("", file=file)
 
 
-def defineAst(outputDir: str, baseName: str, types: List[str]):
+def defineAst(outputDir: str, baseName: str, types: List[str], addenum: str = ""):
     """Helper function to generator an AST file"""
     pathstr = str(Path(outputDir).joinpath(baseName.lower()).with_suffix(".py"))
 
     with open(pathstr, "w", encoding="utf-8") as f:
 
         print(
-            "from typing import Any\n\nfrom loxtoken import Token\n",
+            f"from loxtoken import Token\n{addenum}\n\n",
             file=f,
         )
         print(f"class {baseName}:", file=f)
-        print(f"\n{FOUR_SPACES}def accept[T](self,visitor:Visitor[T]) -> T:", file=f)
+        print(
+            f"\n{FOUR_SPACES}def accept[T](self,visitor:{baseName}Visitor[T]) -> T:",
+            file=f,
+        )
         print(
             f'{2*FOUR_SPACES}raise NotImplementedError("Should be implemented")\n',
             file=f,
@@ -90,5 +96,17 @@ if __name__ == "__main__":
             "Grouping : Expr expression",
             "Literal  : object value",
             "Unary    : Token operator, Expr right",
+            "Variable : Token name",
         ],
+    )
+
+    defineAst(
+        args.outputDir,
+        "Stmt",
+        [
+            "Expression  : Expr expression",
+            "Print       : Expr expression",
+            "Var         : Token name, Expr | None initializer",
+        ],
+        "from expr import Expr",
     )

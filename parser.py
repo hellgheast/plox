@@ -1,8 +1,9 @@
 from typing import List, Never
 
-from expr import Binary, Expr, Grouping, Literal, Ternary, Unary
+from expr import Binary, Expr, Grouping, Literal, Ternary, Unary, Variable
 from loxexception import LoxParseError
 from loxtoken import Token, TokenType
+from stmt import Expression, Print, Stmt, Var
 
 
 class Parser:
@@ -16,13 +17,48 @@ class Parser:
         # Current token
         self.current: int = 0
 
-    def parse(self) -> Expr | None:
+    def parse(self) -> List[Stmt] | None:
+        statements: List[Stmt] = []
         try:
-            return self.expression()
+            while not self.isAtEnd():
+                statements.append(self.declaration())
+            return statements
         except LoxParseError:
-            # TODO: add statement
             print("Parse error")
             return None
+
+    def declaration(self) -> Stmt | None:
+        try:
+            if self.match(TokenType.VAR):
+                return self.varDeclaration()
+            return self.statement()
+        except LoxParseError:
+            self.synchronize()
+            return None
+
+    def varDeclaration(self) -> Stmt:
+        name: Token = self.consume(TokenType.IDENTIFIER, "Expect a variable name.")
+        initializer: Expr | None = None
+        if self.match(TokenType.EQUAL):
+            initializer = self.expression()
+
+        self.consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.")
+        return Var(name, initializer)
+
+    def statement(self) -> Stmt:
+        if self.match(TokenType.PRINT):
+            return self.printStatement()
+        return self.expressionStatement()
+
+    def printStatement(self) -> Stmt:
+        value: Expr = self.expression()
+        self.consume(TokenType.SEMICOLON, "Expect ';' after value.")
+        return Print(value)
+
+    def expressionStatement(self) -> Stmt:
+        expr: Expr = self.expression()
+        self.consume(TokenType.SEMICOLON, "Expect ';' after value.")
+        return Expression(expr)
 
     def expression(self) -> Expr:
         return self.comma()
@@ -145,6 +181,8 @@ class Parser:
             return Literal(None)
         elif self.match(TokenType.NUMBER, TokenType.STRING):
             return Literal(self.previous().literal)
+        elif self.match(TokenType.IDENTIFIER):
+            return Variable(self.previous())
         elif self.match(TokenType.LEFT_PAREN):
             expr: Expr = self.expression()
             self.consume(TokenType.RIGHT_PAREN, "Expect ')' after expression.")
@@ -152,7 +190,6 @@ class Parser:
         else:
             return self.errorProduction()
 
-    # Continue on 6.3
     # Helper functions
     def match(self, *args: TokenType) -> bool:
         """Check if the current token matches any of the given TokenTypes"""
@@ -191,7 +228,7 @@ class Parser:
         return LoxParseError("")
 
     def synchronize(self) -> None:
-        """Discard tokens until we foud a statement boundary"""
+        """Discard tokens until we found a statement boundary"""
         self.advance()
         while not self.isAtEnd():
             if self.previous().type == TokenType.SEMICOLON:

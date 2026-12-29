@@ -10,6 +10,7 @@ from interpreter import Interpreter
 from loxexception import LoxRuntimeError
 from loxtoken import Token, TokenType
 from scanner import Scanner
+from stmt import Stmt
 
 
 class Lox:
@@ -41,12 +42,11 @@ class Lox:
         scanner: Scanner = Scanner(self, source)
         tokens: List[Token] = scanner.scanTokens()
         parser: Parser = Parser(self, tokens)
-        expression: Expr = parser.parse()
+        statements: List[Stmt] = parser.parse()
         if self.hadError:
             return
 
-        print(AstPrinter().print(expression))
-        self.interpreter.interpret(expression)
+        self.interpreter.interpret(statements)
 
     def runFile(self, script_file: str) -> None:
 
