@@ -2,9 +2,11 @@
 Python implementation of Lox language (in python 3.15 now)
 
 # Work done
-* Chapter 7 + challenge done
+* Chapter 8 done + 1st challenge
 
 ## Added things
+
+* REPL expression evaluation without semicolon
 * Support of C-like /**/ comments
 * Support for Comma and Ternary
 * Support of string lexicographic comparison

@@ -38,11 +38,11 @@ class Lox:
         print(f"{error.msg} \n[line {error.token.line}]")
         self.hadRuntimeError = True
 
-    def run(self, source: str) -> None:
+    def run(self, source: str, interactive: bool = False) -> None:
         scanner: Scanner = Scanner(self, source)
         tokens: List[Token] = scanner.scanTokens()
         parser: Parser = Parser(self, tokens)
-        statements: List[Stmt] = parser.parse()
+        statements: List[Stmt] = parser.parse(interactive)
         if self.hadError:
             return
 
@@ -68,8 +68,9 @@ class Lox:
                 if read == "":
                     break
                 else:
-                    self.run(read)
+                    self.run(read, True)
                     self.hadError = False
+                    self.hadRuntimeError = False
             except EOFError as e:
                 print("\nGoodbye")
                 break

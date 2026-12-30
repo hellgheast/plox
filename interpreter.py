@@ -1,9 +1,21 @@
 from typing import List
 
-from expr import Binary, Expr, ExprVisitor, Grouping, Literal, Ternary, Token, Unary
+from environment import Environment
+from expr import (
+    Assign,
+    Binary,
+    Expr,
+    ExprVisitor,
+    Grouping,
+    Literal,
+    Ternary,
+    Token,
+    Unary,
+    Variable,
+)
 from loxexception import LoxRuntimeError
 from loxtoken import TokenType
-from stmt import Expression, Print, Stmt, StmtVisitor
+from stmt import Block, Expression, Print, Stmt, StmtVisitor, Var
 
 type LoxValue = object | float | str | bool | None
 
@@ -13,6 +25,7 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
 
     def __init__(self, lox) -> None:
         self.lox = lox
+        self.environment = Environment()
         super().__init__()
 
     def isTruthy(self, value: object) -> bool:
@@ -55,6 +68,16 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
 
     def execute(self, statement: Stmt) -> None:
         return statement.accept(self)
+
+    def executeBlock(self, statements: List[Stmt], environment: Environment) -> None:
+        # basically a hack to avoid to propagate the environnement python variable across the visitor
+        previous: Environment = self.environment
+        try:
+            self.environment = environment
+            for statement in statements:
+                self.execute(statement)
+        finally:
+            self.environment = previous
 
     def interpret(self, statements: List[Stmt]) -> None:
         try:
@@ -166,6 +189,10 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
                     expr.operator, f"Unexpected unary operator. r:{right}"
                 )
 
+    def visitBlockStmt(self, stmt: Block) -> None:
+        self.executeBlock(stmt.statements, Environment(self.environment))
+        return None
+
     def visitExpressionStmt(self, stmt: Expression) -> None:
         self.evaluate(stmt.expression)
         return None
@@ -174,3 +201,18 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
         value: object = self.evaluate(stmt.expression)
         print(self.stringify(value))
         return None
+
+    def visitVarStmt(self, stmt: Var) -> None:
+        value: object = None
+        if stmt.initializer != None:
+            value = self.evaluate(stmt.initializer)
+        self.environment.define(stmt.name.lexeme, value)
+        return None
+
+    def visitVariableExpr(self, expr: Variable) -> LoxValue:
+        return self.environment.get(expr.name)
+
+    def visitAssignExpr(self, expr: Assign) -> object:
+        value: object = self.evaluate(expr.value)
+        self.environment.assign(expr.name, value)
+        return value

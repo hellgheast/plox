@@ -92,6 +92,7 @@ if __name__ == "__main__":
         "Expr",
         [
             "Ternary  : Expr condition, Expr exprIfTrue, Expr exprIfFalse",
+            "Assign   : Token name, Expr value",
             "Binary   : Expr left, Token operator, Expr right",
             "Grouping : Expr expression",
             "Literal  : object value",
@@ -104,9 +105,10 @@ if __name__ == "__main__":
         args.outputDir,
         "Stmt",
         [
+            "Block       : List[Stmt] statements",
             "Expression  : Expr expression",
             "Print       : Expr expression",
             "Var         : Token name, Expr | None initializer",
         ],
-        "from expr import Expr",
+        "from typing import List\nfrom expr import Expr",
     )

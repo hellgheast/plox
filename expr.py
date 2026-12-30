@@ -12,6 +12,9 @@ class ExprVisitor[T]:
     def visitTernaryExpr(self, expr: Ternary) -> T:
         raise NotImplementedError("Should be implemented")
 
+    def visitAssignExpr(self, expr: Assign) -> T:
+        raise NotImplementedError("Should be implemented")
+
     def visitBinaryExpr(self, expr: Binary) -> T:
         raise NotImplementedError("Should be implemented")
 
@@ -37,6 +40,16 @@ class Ternary(Expr):
 
     def accept[T](self, visitor: ExprVisitor[T]) -> T:
         return visitor.visitTernaryExpr(self)
+
+
+class Assign(Expr):
+
+    def __init__(self, name: Token, value: Expr):
+        self.name = name
+        self.value = value
+
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
+        return visitor.visitAssignExpr(self)
 
 
 class Binary(Expr):

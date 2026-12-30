@@ -1,9 +1,9 @@
 from typing import List, Never
 
-from expr import Binary, Expr, Grouping, Literal, Ternary, Unary, Variable
+from expr import Assign, Binary, Expr, Grouping, Literal, Ternary, Unary, Variable
 from loxexception import LoxParseError
 from loxtoken import Token, TokenType
-from stmt import Expression, Print, Stmt, Var
+from stmt import Block, Expression, Print, Stmt, Var
 
 
 class Parser:
@@ -16,9 +16,12 @@ class Parser:
         self.tokens: List[Token] = tokens
         # Current token
         self.current: int = 0
+        # interactive mode needs some specific AST transformation
+        self.interactiveMode: bool = False
 
-    def parse(self) -> List[Stmt] | None:
+    def parse(self, interactiveMode: bool = False) -> List[Stmt] | None:
         statements: List[Stmt] = []
+        self.interactiveMode = interactiveMode
         try:
             while not self.isAtEnd():
                 statements.append(self.declaration())
@@ -48,7 +51,16 @@ class Parser:
     def statement(self) -> Stmt:
         if self.match(TokenType.PRINT):
             return self.printStatement()
+        elif self.match(TokenType.LEFT_BRACE):
+            return Block(self.block())
         return self.expressionStatement()
+
+    def block(self) -> List[Stmt]:
+        statements: List[Stmt] = []
+        while not self.check(TokenType.RIGHT_BRACE) and not self.isAtEnd():
+            statements.append(self.declaration())
+        self.consume(TokenType.RIGHT_BRACE, "Expect '}' after block.")
+        return statements
 
     def printStatement(self) -> Stmt:
         value: Expr = self.expression()
@@ -57,18 +69,34 @@ class Parser:
 
     def expressionStatement(self) -> Stmt:
         expr: Expr = self.expression()
-        self.consume(TokenType.SEMICOLON, "Expect ';' after value.")
-        return Expression(expr)
+        if self.interactiveMode and self.isAtEnd():
+            return Print(expr)
+        else:
+            self.consume(TokenType.SEMICOLON, "Expect ';' after value.")
+            return Expression(expr)
 
     def expression(self) -> Expr:
         return self.comma()
 
     def comma(self) -> Expr:
-        expr: Expr = self.ternary()
+        expr: Expr = self.assignment()
         while self.match(TokenType.COMMA):
             operator: Token = self.previous()
-            right: Expr = self.ternary()
+            right: Expr = self.assignment()
             expr = Binary(expr, operator, right)
+
+        return expr
+
+    def assignment(self) -> Expr:
+        expr: Expr = self.ternary()
+        if self.match(TokenType.EQUAL):
+            equals: Token = self.previous()
+            value: Expr = self.assignment()
+            if isinstance(expr, Variable):
+                name: Token = expr.name
+                return Assign(name, value)
+
+            self.error(equals, "Invalid assignment target.")
 
         return expr
 
@@ -137,10 +165,17 @@ class Parser:
 
     def errorProduction(self) -> Expr:
         # Error production matching
-        if self.match(TokenType.COMMA):
+        if self.current > 0 and self.previous().type == TokenType.EQUAL:
+            operator: Token = self.previous()
+            raise self.error(operator, "Missing right-hand operand")
+        elif self.match(TokenType.COMMA):
             operator: Token = self.previous()
             self.error(operator, "Missing left-hand operand")
-            return self.ternary()
+            return self.assignment()
+        elif self.match(TokenType.EQUAL):
+            operator: Token = self.previous()
+            self.error(operator, "Missing left-hand operand")
+            return self.assignment()
         elif self.match(TokenType.QUESTION_MARK):
             operator: Token = self.previous()
             self.error(operator, "Missing left-hand condition")
