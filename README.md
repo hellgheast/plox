@@ -2,10 +2,11 @@
 Python implementation of Lox language (in python 3.15 now)
 
 # Work done
-* Chapter 8 done + 1st challenge
+* Chapter 8 done + challenges
 
 ## Added things
 
+* Error when calling an uninitialized variable
 * REPL expression evaluation without semicolon
 * Support of C-like /**/ comments
 * Support for Comma and Ternary

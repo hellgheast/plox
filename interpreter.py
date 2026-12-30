@@ -203,10 +203,10 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
         return None
 
     def visitVarStmt(self, stmt: Var) -> None:
-        value: object = None
-        if stmt.initializer != None:
-            value = self.evaluate(stmt.initializer)
-        self.environment.define(stmt.name.lexeme, value)
+        if stmt.initializer is None:
+            self.environment.define(stmt.name.lexeme)
+        else:
+            self.environment.define(stmt.name.lexeme, self.evaluate(stmt.initializer))
         return None
 
     def visitVariableExpr(self, expr: Variable) -> LoxValue:

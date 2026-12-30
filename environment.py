@@ -1,9 +1,14 @@
+from typing import Final
+
 from loxexception import LoxRuntimeError
 from loxtoken import Token
 
 
 class Environment:
     """Lox environment to solve variable mapping and other fun stuff"""
+
+    # private variables or helpers
+    _UNINITIALIZED: Final = object()
 
     def __init__(self, enclosing: Environment | None = None) -> None:
         self.enclosing = enclosing
@@ -21,12 +26,14 @@ class Environment:
 
         raise LoxRuntimeError(name, f"Undefined variable {name.lexeme}.")
 
-    def define(self, name: str, value: object) -> None:
+    def define(self, name: str, value: object = _UNINITIALIZED) -> None:
         # we overwrite an existing bind
         self.values[name] = value
 
     def get(self, name: Token) -> object:
         if name.lexeme in self.values:
+            if self.values[name.lexeme] is Environment._UNINITIALIZED:
+                raise LoxRuntimeError(name, f"Uninitialized variable {name.lexeme}.")
             return self.values[name.lexeme]
 
         if self.enclosing is not None:
