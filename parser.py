@@ -1,9 +1,19 @@
 from typing import List, Never
 
-from expr import Assign, Binary, Expr, Grouping, Literal, Ternary, Unary, Variable
+from expr import (
+    Assign,
+    Binary,
+    Expr,
+    Grouping,
+    Literal,
+    Logical,
+    Ternary,
+    Unary,
+    Variable,
+)
 from loxexception import LoxParseError
 from loxtoken import Token, TokenType
-from stmt import Block, Expression, Print, Stmt, Var
+from stmt import Block, Expression, If, Print, Stmt, Var
 
 
 class Parser:
@@ -49,11 +59,23 @@ class Parser:
         return Var(name, initializer)
 
     def statement(self) -> Stmt:
-        if self.match(TokenType.PRINT):
+        if self.match(TokenType.IF):
+            return self.ifStatement()
+        elif self.match(TokenType.PRINT):
             return self.printStatement()
         elif self.match(TokenType.LEFT_BRACE):
             return Block(self.block())
         return self.expressionStatement()
+
+    def ifStatement(self) -> Stmt:
+        self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.")
+        condition: Expr = self.expression()
+        self.consume(TokenType.RIGHT_PAREN, "Expect ') after if condition.'")
+        thenBranch: Stmt = self.statement()
+        elseBranch: Stmt | None = None
+        if self.match(TokenType.ELSE):
+            elseBranch = self.statement()
+        return If(condition, thenBranch, elseBranch)
 
     def block(self) -> List[Stmt]:
         statements: List[Stmt] = []
@@ -101,13 +123,29 @@ class Parser:
         return expr
 
     def ternary(self) -> Expr:
-        expr: Expr = self.equality()
+        expr: Expr = self.logicOr()
         if self.match(TokenType.QUESTION_MARK):
             exprIfTrue: Expr = self.expression()
             self.consume(TokenType.COLON, "Expect ':' after ternary conditional.")
             exprIfFalse: Expr = self.ternary()
             expr = Ternary(expr, exprIfTrue, exprIfFalse)
 
+        return expr
+
+    def logicOr(self) -> Expr:
+        expr: Expr = self.logicAnd()
+        while self.match(TokenType.OR):
+            operator: Token = self.previous()
+            right: Expr = self.logicAnd()
+            expr = Logical(expr, operator, right)
+        return expr
+
+    def logicAnd(self) -> Expr:
+        expr: Expr = self.equality()
+        while self.match(TokenType.AND):
+            operator: Token = self.previous()
+            right: Expr = self.equality()
+            expr = Logical(expr, operator, right)
         return expr
 
     def equality(self) -> Expr:

@@ -18,6 +18,9 @@ class StmtVisitor[T]:
     def visitExpressionStmt(self, stmt: Expression) -> T:
         raise NotImplementedError("Should be implemented")
 
+    def visitIfStmt(self, stmt: If) -> T:
+        raise NotImplementedError("Should be implemented")
+
     def visitPrintStmt(self, stmt: Print) -> T:
         raise NotImplementedError("Should be implemented")
 
@@ -41,6 +44,17 @@ class Expression(Stmt):
 
     def accept[T](self, visitor: StmtVisitor[T]) -> T:
         return visitor.visitExpressionStmt(self)
+
+
+class If(Stmt):
+
+    def __init__(self, condition: Expr, thenBranch: Stmt, elseBranch: Stmt | None):
+        self.condition = condition
+        self.thenBranch = thenBranch
+        self.elseBranch = elseBranch
+
+    def accept[T](self, visitor: StmtVisitor[T]) -> T:
+        return visitor.visitIfStmt(self)
 
 
 class Print(Stmt):

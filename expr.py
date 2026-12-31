@@ -24,6 +24,9 @@ class ExprVisitor[T]:
     def visitLiteralExpr(self, expr: Literal) -> T:
         raise NotImplementedError("Should be implemented")
 
+    def visitLogicalExpr(self, expr: Logical) -> T:
+        raise NotImplementedError("Should be implemented")
+
     def visitUnaryExpr(self, expr: Unary) -> T:
         raise NotImplementedError("Should be implemented")
 
@@ -79,6 +82,17 @@ class Literal(Expr):
 
     def accept[T](self, visitor: ExprVisitor[T]) -> T:
         return visitor.visitLiteralExpr(self)
+
+
+class Logical(Expr):
+
+    def __init__(self, left: Expr, operator: Token, right: Expr):
+        self.left = left
+        self.operator = operator
+        self.right = right
+
+    def accept[T](self, visitor: ExprVisitor[T]) -> T:
+        return visitor.visitLogicalExpr(self)
 
 
 class Unary(Expr):

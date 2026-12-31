@@ -46,7 +46,8 @@ REPL mode can accept expression without semicolon and evaluate them and print th
 * repl          -> declaration* expression? EOF ;
 * declaration   -> varDecl | statement;
 * varDecl       -> "var" IDENTIFIER ( "=" expression )? ";" ;
-* statement     -> exprStmt | printStmt | block;
+* statement     -> exprStmt | ifStmt | printStmt | block;
+* ifStmt        -> "if" "(" expression ")" statement ( "else" statement)?;
 * block         -> "{" declaration* "}";
 * exprStmt      -> expression ";";
 * printStmt     -> "print" expression ";";
@@ -55,7 +56,9 @@ REPL mode can accept expression without semicolon and evaluate them and print th
 * assignment   -> IDENTIFIER "=" assignment
                 | ternary
                 | IDENTIFIER "=" // missing operand error ;
-* ternary       -> equality ( "?" expression ":" ternary ) ?;
+* ternary       -> logic_or ( "?" expression ":" ternary ) ?;
+* logic_or      -> logic_and ( "or" logic_and)* ;
+* logic_and     -> equality ( "and" equality)*;
 * equality      -> comparison (("=="|"!=") comparison ) *;
 * comparison    -> term ((">"|">="|"<"|"<=") term) *;
 * term          -> factor (("+" | "-") factor ) *;

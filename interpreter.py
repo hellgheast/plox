@@ -8,6 +8,7 @@ from expr import (
     ExprVisitor,
     Grouping,
     Literal,
+    Logical,
     Ternary,
     Token,
     Unary,
@@ -15,7 +16,7 @@ from expr import (
 )
 from loxexception import LoxRuntimeError
 from loxtoken import TokenType
-from stmt import Block, Expression, Print, Stmt, StmtVisitor, Var
+from stmt import Block, Expression, If, Print, Stmt, StmtVisitor, Var
 
 type LoxValue = object | float | str | bool | None
 
@@ -100,6 +101,18 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
             return self.evaluate(expr.exprIfTrue)
         else:
             return self.evaluate(expr.exprIfFalse)
+
+    def visitLogicalExpr(self, expr: Logical) -> LoxValue:
+        # Check if "or" or "and" and do short-circuit
+        left: object = self.evaluate(expr.left)
+        if expr.operator.type == TokenType.OR:
+            if self.isTruthy(left):
+                return left
+        elif expr.operator.type == TokenType.AND:
+            # for the momment only AND exist as an alternative
+            if not self.isTruthy(left):
+                return left
+        return self.evaluate(expr.right)
 
     def visitBinaryExpr(self, expr: Binary) -> LoxValue:
         # Left to Right evaluation enforced
@@ -216,3 +229,10 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
         value: object = self.evaluate(expr.value)
         self.environment.assign(expr.name, value)
         return value
+
+    def visitIfStmt(self, stmt: If) -> None:
+        if self.isTruthy(self.evaluate(stmt.condition)):
+            self.execute(stmt.thenBranch)
+        elif stmt.elseBranch is not None:
+            self.execute(stmt.elseBranch)
+        return None

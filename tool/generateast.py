@@ -96,6 +96,7 @@ if __name__ == "__main__":
             "Binary   : Expr left, Token operator, Expr right",
             "Grouping : Expr expression",
             "Literal  : object value",
+            "Logical  : Expr left, Token operator, Expr right",
             "Unary    : Token operator, Expr right",
             "Variable : Token name",
         ],
@@ -107,6 +108,7 @@ if __name__ == "__main__":
         [
             "Block       : List[Stmt] statements",
             "Expression  : Expr expression",
+            "If          : Expr condition, Stmt thenBranch, Stmt | None elseBranch",
             "Print       : Expr expression",
             "Var         : Token name, Expr | None initializer",
         ],
