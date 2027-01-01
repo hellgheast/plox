@@ -111,6 +111,7 @@ if __name__ == "__main__":
             "If          : Expr condition, Stmt thenBranch, Stmt | None elseBranch",
             "Print       : Expr expression",
             "Var         : Token name, Expr | None initializer",
+            "While       : Expr condition, Stmt body",
         ],
         "from typing import List\nfrom expr import Expr",
     )

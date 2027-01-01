@@ -27,6 +27,9 @@ class StmtVisitor[T]:
     def visitVarStmt(self, stmt: Var) -> T:
         raise NotImplementedError("Should be implemented")
 
+    def visitWhileStmt(self, stmt: While) -> T:
+        raise NotImplementedError("Should be implemented")
+
 
 class Block(Stmt):
 
@@ -74,3 +77,13 @@ class Var(Stmt):
 
     def accept[T](self, visitor: StmtVisitor[T]) -> T:
         return visitor.visitVarStmt(self)
+
+
+class While(Stmt):
+
+    def __init__(self, condition: Expr, body: Stmt):
+        self.condition = condition
+        self.body = body
+
+    def accept[T](self, visitor: StmtVisitor[T]) -> T:
+        return visitor.visitWhileStmt(self)

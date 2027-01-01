@@ -16,7 +16,7 @@ from expr import (
 )
 from loxexception import LoxRuntimeError
 from loxtoken import TokenType
-from stmt import Block, Expression, If, Print, Stmt, StmtVisitor, Var
+from stmt import Block, Expression, If, Print, Stmt, StmtVisitor, Var, While
 
 type LoxValue = object | float | str | bool | None
 
@@ -235,4 +235,9 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
             self.execute(stmt.thenBranch)
         elif stmt.elseBranch is not None:
             self.execute(stmt.elseBranch)
+        return None
+
+    def visitWhileStmt(self, stmt: While) -> None:
+        while self.isTruthy(self.evaluate(stmt.condition)):
+            self.execute(stmt.body)
         return None

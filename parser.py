@@ -13,7 +13,7 @@ from expr import (
 )
 from loxexception import LoxParseError
 from loxtoken import Token, TokenType
-from stmt import Block, Expression, If, Print, Stmt, Var
+from stmt import Block, Expression, If, Print, Stmt, Var, While
 
 
 class Parser:
@@ -59,13 +59,61 @@ class Parser:
         return Var(name, initializer)
 
     def statement(self) -> Stmt:
-        if self.match(TokenType.IF):
+        if self.match(TokenType.FOR):
+            return self.forStatement()
+        elif self.match(TokenType.IF):
             return self.ifStatement()
         elif self.match(TokenType.PRINT):
             return self.printStatement()
+        elif self.match(TokenType.WHILE):
+            return self.whileStatement()
         elif self.match(TokenType.LEFT_BRACE):
             return Block(self.block())
         return self.expressionStatement()
+
+    def forStatement(self) -> Stmt:
+        self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'for'.")
+        initializer: Stmt | None = None
+        if self.match(TokenType.SEMICOLON):
+            initializer = None
+        elif self.match(TokenType.VAR):
+            initializer = self.varDeclaration()
+        else:
+            initializer = self.expressionStatement()
+
+        condition: Expr | None = None
+        if not self.check(TokenType.SEMICOLON):
+            # we have an expression to process, the execution condition
+            condition = self.expression()
+        self.consume(TokenType.SEMICOLON, "Expect ';' after loop condition.")
+
+        increment: Expr | None = None
+        if not self.check(TokenType.SEMICOLON):
+            # we have an expression to process, the increment post-fix
+            increment = self.expression()
+        self.consume(TokenType.RIGHT_PAREN, "Expect ')' after for clause.")
+
+        body: Stmt = self.statement()
+
+        # Build backward the while loop with the initialization and the rest
+        if increment != None:
+            body = Block([body, Expression(increment)])
+
+        if condition == None:
+            condition = Literal(True)
+        body = While(condition, body)
+
+        if initializer != None:
+            body = Block([initializer, body])
+
+        return body
+
+    def whileStatement(self) -> Stmt:
+        self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'while'.")
+        condition: Expr = self.expression()
+        self.consume(TokenType.RIGHT_PAREN, "Expect ') after while condition.'")
+        body: Stmt = self.statement()
+        return While(condition, body)
 
     def ifStatement(self) -> Stmt:
         self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.")
