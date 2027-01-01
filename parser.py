@@ -13,7 +13,7 @@ from expr import (
 )
 from loxexception import LoxParseError
 from loxtoken import Token, TokenType
-from stmt import Block, Expression, If, Print, Stmt, Var, While
+from stmt import Block, Break, Expression, If, Print, Stmt, Var, While
 
 
 class Parser:
@@ -28,6 +28,8 @@ class Parser:
         self.current: int = 0
         # interactive mode needs some specific AST transformation
         self.interactiveMode: bool = False
+        # counter of loops for break statement tracking
+        self.loopDepth: int = 0
 
     def parse(self, interactiveMode: bool = False) -> List[Stmt] | None:
         statements: List[Stmt] = []
@@ -67,9 +69,27 @@ class Parser:
             return self.printStatement()
         elif self.match(TokenType.WHILE):
             return self.whileStatement()
+        elif self.match(TokenType.BREAK):
+            return self.breakStatement()
         elif self.match(TokenType.LEFT_BRACE):
             return Block(self.block())
         return self.expressionStatement()
+
+    def breakStatement(self) -> Stmt:
+        # Check if the condition are fine
+        breakToken: Token = self.previous()
+        self.consume(TokenType.SEMICOLON, "Expect ';' after 'break'.")
+        if self.loopDepth == 0:
+            self.error(breakToken, "Break outside of loop.")
+        return Break(breakToken)
+
+    def loopBody(self) -> Stmt:
+        """Small helper tracking the depth of the loop and resolving the body of a loop"""
+        self.loopDepth += 1
+        try:
+            return self.statement()
+        finally:
+            self.loopDepth -= 1
 
     def forStatement(self) -> Stmt:
         self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'for'.")
@@ -88,12 +108,12 @@ class Parser:
         self.consume(TokenType.SEMICOLON, "Expect ';' after loop condition.")
 
         increment: Expr | None = None
-        if not self.check(TokenType.SEMICOLON):
+        if not self.check(TokenType.RIGHT_PAREN):
             # we have an expression to process, the increment post-fix
             increment = self.expression()
         self.consume(TokenType.RIGHT_PAREN, "Expect ')' after for clause.")
 
-        body: Stmt = self.statement()
+        body: Stmt = self.loopBody()
 
         # Build backward the while loop with the initialization and the rest
         if increment != None:
@@ -112,7 +132,7 @@ class Parser:
         self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'while'.")
         condition: Expr = self.expression()
         self.consume(TokenType.RIGHT_PAREN, "Expect ') after while condition.'")
-        body: Stmt = self.statement()
+        body: Stmt = self.loopBody()
         return While(condition, body)
 
     def ifStatement(self) -> Stmt:

@@ -12,6 +12,9 @@ class Stmt:
 
 class StmtVisitor[T]:
 
+    def visitBreakStmt(self, stmt: Break) -> T:
+        raise NotImplementedError("Should be implemented")
+
     def visitBlockStmt(self, stmt: Block) -> T:
         raise NotImplementedError("Should be implemented")
 
@@ -29,6 +32,15 @@ class StmtVisitor[T]:
 
     def visitWhileStmt(self, stmt: While) -> T:
         raise NotImplementedError("Should be implemented")
+
+
+class Break(Stmt):
+
+    def __init__(self, keyword: Token):
+        self.keyword = keyword
+
+    def accept[T](self, visitor: StmtVisitor[T]) -> T:
+        return visitor.visitBreakStmt(self)
 
 
 class Block(Stmt):

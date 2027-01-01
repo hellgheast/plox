@@ -1,6 +1,10 @@
 from loxtoken import Token
 
 
+class LoxBreakFlowCtrl(Exception):
+    """Break flow control transfer, not an error"""
+
+
 class LoxParseError(Exception):
     """Parsing error"""
 

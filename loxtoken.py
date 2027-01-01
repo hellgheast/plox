@@ -36,6 +36,7 @@ class TokenType(StrEnum):
     NUMBER = auto()
     # Keywords
     AND = "and"
+    BREAK = "break"
     CLASS = "class"
     ELSE = "else"
     FALSE = "false"
@@ -60,6 +61,7 @@ class TokenType(StrEnum):
 LoxKeyword: Dict[str, TokenType] = {
     # Keyword dict
     TokenType.AND.value: TokenType.AND,
+    TokenType.BREAK.value: TokenType.BREAK,
     TokenType.CLASS.value: TokenType.CLASS,
     TokenType.ELSE.value: TokenType.ELSE,
     TokenType.FALSE.value: TokenType.FALSE,

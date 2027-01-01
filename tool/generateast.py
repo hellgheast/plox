@@ -106,6 +106,7 @@ if __name__ == "__main__":
         args.outputDir,
         "Stmt",
         [
+            "Break       : Token keyword",
             "Block       : List[Stmt] statements",
             "Expression  : Expr expression",
             "If          : Expr condition, Stmt thenBranch, Stmt | None elseBranch",

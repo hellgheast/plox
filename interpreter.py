@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Never
 
 from environment import Environment
 from expr import (
@@ -14,9 +14,9 @@ from expr import (
     Unary,
     Variable,
 )
-from loxexception import LoxRuntimeError
+from loxexception import LoxBreakFlowCtrl, LoxRuntimeError
 from loxtoken import TokenType
-from stmt import Block, Expression, If, Print, Stmt, StmtVisitor, Var, While
+from stmt import Block, Break, Expression, If, Print, Stmt, StmtVisitor, Var, While
 
 type LoxValue = object | float | str | bool | None
 
@@ -202,6 +202,9 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
                     expr.operator, f"Unexpected unary operator. r:{right}"
                 )
 
+    def visitBreakStmt(self, stmt: Break) -> Never:
+        raise LoxBreakFlowCtrl()
+
     def visitBlockStmt(self, stmt: Block) -> None:
         self.executeBlock(stmt.statements, Environment(self.environment))
         return None
@@ -239,5 +242,9 @@ class Interpreter(ExprVisitor[LoxValue], StmtVisitor[None]):
 
     def visitWhileStmt(self, stmt: While) -> None:
         while self.isTruthy(self.evaluate(stmt.condition)):
-            self.execute(stmt.body)
+            try:
+                self.execute(stmt.body)
+            # Use exception to manipulate flow control
+            except LoxBreakFlowCtrl:
+                break
         return None
